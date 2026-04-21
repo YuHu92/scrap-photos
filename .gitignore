@@ -1,0 +1,14 @@
+# 스크래핑 결과물 폴더
+test_output/
+test_cleanboss/
+output*/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OMC 내부 상태
+.omc/state/
+.omc/progress.txt

@@ -1,0 +1,84 @@
+{
+  "project": "dailygongam-scraper",
+  "description": "dailygongam.com 전체 상품 스크래퍼 - Python + Playwright",
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "프로젝트 초기 설정",
+      "passes": true,
+      "acceptanceCriteria": [
+        "requirements.txt 파일이 생성되어 playwright, asyncio 등 필요 의존성 포함",
+        "scraper.py 파일이 프로젝트 루트에 존재",
+        "`python scraper.py --help` 실행 시 --output, --delay 인자 설명이 출력됨"
+      ],
+      "evidence": "requirements.txt 생성, scraper.py 생성, --help 출력 확인"
+    },
+    {
+      "id": "US-002",
+      "title": "전체 상품 URL 수집",
+      "passes": true,
+      "acceptanceCriteria": [
+        "get_all_product_urls() 함수가 사이트 전체 페이지를 순회하여 상품 URL 목록 반환",
+        "URL 패턴 /product/detail.html?product_no=XXXX 형태로 수집됨",
+        "페이지네이션 끝(마지막 페이지)까지 자동으로 순회"
+      ],
+      "evidence": "cate_no=42로 8페이지 순회, 246개 URL 수집 확인"
+    },
+    {
+      "id": "US-003",
+      "title": "상품 상세 정보 추출",
+      "passes": true,
+      "acceptanceCriteria": [
+        "get_product_info(url) 함수가 상품명, 썸네일 URL 목록, 상세페이지 이미지 URL 목록, GIF URL 목록 반환",
+        "썸네일 이미지와 상세페이지 이미지가 구분되어 반환됨",
+        "GIF 파일(.gif)이 별도로 식별됨"
+      ],
+      "evidence": "product_no=1698: 상품명 추출, thumb 1개(/web/product/big/), detail 51개, GIF 감지 로직 확인"
+    },
+    {
+      "id": "US-004",
+      "title": "파일 저장 및 폴더 구조 생성",
+      "passes": true,
+      "acceptanceCriteria": [
+        "상품명으로 폴더가 생성됨 (OS 금지 문자 자동 제거)",
+        "동일 상품명 존재 시 상품명_2, 상품명_3 형태로 자동 번호 부여",
+        "thumb_01.jpg, detail_01.jpg, gif_01.gif, detail_screenshot.png 형태로 파일 저장",
+        "--output CLI 인자로 지정한 경로에 폴더 생성됨"
+      ],
+      "evidence": "test_output 폴더 생성, thumb_01.jpg(277KB), detail_01~03.jpg 저장 확인"
+    },
+    {
+      "id": "US-005",
+      "title": "상세페이지 전체 스크린샷",
+      "passes": true,
+      "acceptanceCriteria": [
+        "각 상품 폴더에 detail_screenshot.png 파일이 생성됨",
+        "스크린샷은 Playwright full_page=True 옵션으로 캡처됨",
+        "스크린샷 파일 크기가 0바이트보다 큼"
+      ],
+      "evidence": "detail_screenshot.png 22MB 생성 확인 (full_page=True)"
+    },
+    {
+      "id": "US-006",
+      "title": "에러 처리 및 재시도 로직",
+      "passes": true,
+      "acceptanceCriteria": [
+        "다운로드 실패 시 최대 3회 재시도 후 스킵",
+        "실패한 항목이 failed_downloads.txt에 기록됨 (상품명, URL, 에러 메시지 포함)",
+        "단일 상품 실패 시 전체 스크래퍼가 중단되지 않고 계속 진행"
+      ],
+      "evidence": "download_file() 3회 retry 로직, failed_log 누적 후 파일 저장, try/except로 상품별 격리"
+    },
+    {
+      "id": "US-007",
+      "title": "진행 상황 출력",
+      "passes": true,
+      "acceptanceCriteria": [
+        "스크래핑 중 현재 처리 중인 상품명과 진행률(N/전체) 출력",
+        "완료 후 총 성공/실패 건수 요약 출력",
+        "--delay 인자로 요청 간격 조정 가능 (기본값 1.0초)"
+      ],
+      "evidence": "[idx/total] product_no=X 처리 중... 출력, 완료 시 성공/실패/전체 요약 출력"
+    }
+  ]
+}
